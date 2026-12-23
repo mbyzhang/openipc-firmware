@@ -8,6 +8,12 @@ INGENIC_OSDRV_T31_VERSION =
 INGENIC_OSDRV_T31_SITE =
 INGENIC_OSDRV_T31_LICENSE = MIT
 INGENIC_OSDRV_T31_LICENSE_FILES = LICENSE
+INGENIC_OSDRV_T31_DEPENDENCIES = linux
+
+# Taken from the camera's own stock firmware and not in this repository: without
+# them the image builds, but has no JXH63P driver.
+INGENIC_OSDRV_T31_JXH63P_BIN = $(INGENIC_OSDRV_T31_PKGDIR)/files/sensor/params/jxh63p-t31.bin
+INGENIC_OSDRV_T31_JXH63P_KO = $(INGENIC_OSDRV_T31_PKGDIR)/files/kmod/sensor_jxh63p_t31.ko
 
 ifeq ($(OPENIPC_SNS_MODEL),)
 define INGENIC_OSDRV_T31_INSTALL_TARGET_CMDS
@@ -24,6 +30,8 @@ define INGENIC_OSDRV_T31_INSTALL_TARGET_CMDS
 	$(INSTALL) -m 644 -t $(TARGET_DIR)/etc/sensor $(INGENIC_OSDRV_T31_PKGDIR)/files/sensor/params/jxf37-t31.bin
   $(INSTALL) -m 644 -t $(TARGET_DIR)/etc/sensor $(INGENIC_OSDRV_T31_PKGDIR)/files/sensor/params/jxf37p-t31.bin
 	$(INSTALL) -m 644 -t $(TARGET_DIR)/etc/sensor $(INGENIC_OSDRV_T31_PKGDIR)/files/sensor/params/jxh62-t31.bin
+	$(if $(wildcard $(INGENIC_OSDRV_T31_JXH63P_BIN)),$(INSTALL) -m 644 -t $(TARGET_DIR)/etc/sensor $(INGENIC_OSDRV_T31_JXH63P_BIN))
+	$(if $(wildcard $(INGENIC_OSDRV_T31_JXH63P_KO)),$(INSTALL) -m 644 -D $(INGENIC_OSDRV_T31_JXH63P_KO) $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/ingenic/sensor_jxh63p_t31.ko)
 	$(INSTALL) -m 644 -t $(TARGET_DIR)/etc/sensor $(INGENIC_OSDRV_T31_PKGDIR)/files/sensor/params/jxq03-t31.bin
 	$(INSTALL) -m 644 -t $(TARGET_DIR)/etc/sensor $(INGENIC_OSDRV_T31_PKGDIR)/files/sensor/params/jxq03p-t31.bin
 	$(INSTALL) -m 644 -t $(TARGET_DIR)/etc/sensor $(INGENIC_OSDRV_T31_PKGDIR)/files/sensor/params/os03b10-t31.bin

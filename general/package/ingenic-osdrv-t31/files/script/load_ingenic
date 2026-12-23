@@ -122,6 +122,14 @@ case ${SENSOR} in
 	ISP_PARAM=""
 	SENSOR_PARAM=""
 	;;
+"jxh63p")
+	# Stock vendor sensor module; clocks as in the factory firmware
+	AVPU_PARAM="clk_name=mpll avpu_clk=500000000"
+	# No pre-dequeue or memopt: with them the encoder reads a frame the ISP is still
+	# writing and the picture tears mid-height. Needs isp.blkCnt 2 (customizer.sh).
+	ISP_PARAM="isp_clk=200000000 isp_memopt=0"
+	SENSOR_PARAM="data_interface=1 shvflip=1"
+	;;
 "jxq03"|"jxq03p")
 	AVPU_PARAM="clk_name=vpll avpu_clk=400000000"
 	ISP_PARAM="isp_clk=150000000"

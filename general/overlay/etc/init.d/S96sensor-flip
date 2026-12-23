@@ -1,0 +1,41 @@
+#!/bin/sh
+# JXH63P: majestic sets the vertical flip (bit 4 of sensor register 0x12) before
+# the sensor driver writes its start-up table, which clears it again, so after a
+# boot the picture is upside down although image.flip is on. Put the bit back
+# whenever the sensor streams without it.
+NAME=sensor-flip
+PIDFILE=/var/run/$NAME.pid
+
+watch() {
+	while sleep 3; do
+		[ "$(cli -g .image.flip 2>/dev/null)" = "true" ] || continue
+		# 0x00: streaming, no flip. 0x40 is standby and is left alone.
+		[ "$(i2cget -f -y 0 0x40 0x12 2>/dev/null)" = "0x00" ] || continue
+		i2cset -f -y 0 0x40 0x12 0x10 2>/dev/null &&
+			logger -t $NAME "vertical flip restored"
+	done
+}
+
+case "$1" in
+	start)
+		[ "$(fw_printenv -n sensor 2>/dev/null)" = "jxh63p" ] || exit 0
+		echo "Starting $NAME: OK"
+		start-stop-daemon -S -q -b -m -p $PIDFILE -x /bin/sh -- "$0" watch
+		;;
+	stop)
+		echo "Stopping $NAME: OK"
+		start-stop-daemon -K -q -p $PIDFILE
+		rm -f $PIDFILE
+		;;
+	restart)
+		$0 stop
+		$0 start
+		;;
+	watch)
+		watch
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart}"
+		exit 1
+		;;
+esac

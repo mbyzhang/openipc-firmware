@@ -314,8 +314,16 @@ int main(int argc, char **argv)
 			syslog(LOG_WARNING, "held %ld ms: stuck, no action", held);
 		} else if (held >= RESET_MS) {
 			char *const reset[] = { "firstboot", NULL };
+			/* firstboot keeps the U-Boot env; drop the Wi-Fi in it too so
+			 * the camera comes back to the setup AP, not the old network. */
+			char *const ssid[] = { "fw_setenv", "wlanssid", NULL };
+			char *const pass[] = { "fw_setenv", "wlanpass", NULL };
+			char *const ap[] = { "fw_setenv", "wlanap", NULL };
 
 			syslog(LOG_WARNING, "held %ld ms: factory reset", held);
+			run(ssid, -1);
+			run(pass, -1);
+			run(ap, -1);
 			run_final(reset);
 		} else if (held >= REBOOT_MS) {
 			char *const boot[] = { "reboot", NULL };

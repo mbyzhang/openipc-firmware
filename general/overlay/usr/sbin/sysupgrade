@@ -1132,6 +1132,20 @@ rootfs_soc() {
 	echo "$h" | cut -d- -f2
 }
 
+# Where the running mtdparts puts "firmware", when it lists only plain sizes
+# before it. Nothing printed, and a failure, otherwise.
+mtdparts_firmware_at() {
+	local mp e n at=0
+	mp=$(sed -n 's/.*mtdparts=\([^ ]*\).*/\1/p' /proc/cmdline 2>&3)
+	case "$mp" in ''|*';'*|*@*) return 1 ;; esac
+	for e in $(echo "${mp#*:}" | tr ',' ' '); do
+		case "$e" in *'(firmware)'*) echo "$at"; return 0 ;; esac
+		n=$(mtdparts_bytes "${e%%(*}") || return 1
+		at=$((at + n))
+	done
+	return 1
+}
+
 # "mtdN offset size name" for every partition, in device order. Kernels from
 # 4.1 on give each partition's offset in sysfs. The older ones -- 3.18 on the
 # Hi3516CV300 and Hi3519V101 families and on Hi3536CV100, 3.0 and 3.4 on the
@@ -1164,6 +1178,12 @@ mtd_geometry() {
 			done
 		elif [ "$name" = firmware ]; then
 			off=${kern:-$next}
+			# A gap before it (a "spare" the kernel does not register) is
+			# only in the mtdparts the kernel booted with.
+			if [ -z "$kern" ]; then
+				p=$(mtdparts_firmware_at) && [ "$p" -gt "$off" ] && off=$p
+				next=$off
+			fi
 		else
 			off=$next
 		fi

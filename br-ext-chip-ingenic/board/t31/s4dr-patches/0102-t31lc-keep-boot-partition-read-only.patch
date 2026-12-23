@@ -1,0 +1,15 @@
+split layout: keep the "boot" partition read-only
+
+The T31LC very likely starts only the vendor-signed SPL stored there.
+
+--- a/drivers/mtd/split_layout.c
++++ b/drivers/mtd/split_layout.c
+@@ -297,6 +297,8 @@
+ 	if (env) {
+ 		parts[n].name = "boot";
+ 		parts[n].offset = 0;
++		/* T31LC: a loader without the vendor-signed SPL very likely never boots */
++		parts[n].mask_flags = MTD_WRITEABLE;
+ 		parts[n++].size = env;
+ 	}
+ 	parts[n].name = "env";

@@ -1,0 +1,21 @@
+This board's TF slot is wired like the stock kernel's tf_gpio
+(card detect PB29 active low, slot power PB14 active low), not like the
+Swan reference board (detect PB27, no power switch). Local only: board.h
+is shared by every T31 board this kernel builds.
+
+--- a/arch/mips/xburst/soc-t31/chip-t31/isvp/Swan/board.h
++++ b/arch/mips/xburst/soc-t31/chip-t31/isvp/Swan/board.h
+@@ -32,10 +32,10 @@
+ /* ****************************GPIO MMC START******************************** */
+ #define GPIO_MMC_RST_N			-1
+ #define GPIO_MMC_RST_N_LEVEL	LOW_ENABLE
+-#define GPIO_MMC_CD_N			GPIO_PB(27)
++#define GPIO_MMC_CD_N			GPIO_PB(29)
+ #define GPIO_MMC_CD_N_LEVEL		LOW_ENABLE
+-#define GPIO_MMC_PWR			-1
+-#define GPIO_MMC_PWR_LEVEL		HIGH_ENABLE
++#define GPIO_MMC_PWR			GPIO_PB(14)
++#define GPIO_MMC_PWR_LEVEL		LOW_ENABLE
+ #define GPIO_MMC_WP_N			-1
+ #define GPIO_MMC_WP_N_LEVEL		LOW_ENABLE
+ /* ****************************GPIO MMC END******************************** */

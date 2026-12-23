@@ -1,0 +1,25 @@
+T31: stop the RISC-V core started by the vendor SPL
+
+Its firmware gates the ISP and AVPU clocks unless the kernel sends a magic word.
+
+--- a/arch/mips/xburst/soc-t31/common/setup.c
++++ b/arch/mips/xburst/soc-t31/common/setup.c
+@@ -28,9 +28,17 @@
+ 	unsigned long clkgr1 = cpm_inl(CPM_CLKGR1);
+ 
+ 	clkgr &= ~(1 << 28	/* DES */
+-		| 1 << 26	/* TVE */
+ 		| 1 << 13	/* SADC */
+ 		);
++	/*
++	 * Bit 26 is the clock of the RISC-V core on T31, not TVE. The vendor
++	 * SPL can start a small firmware on it that waits for a magic word
++	 * from the vendor kernel in 0x12221010. Without it, after about 15 s
++	 * it sets the ISP and AVPU gates (CLKGR bit 23, CLKGR1 bit 0) every
++	 * 200 ms: video stalls, and touching the unclocked ISP can hang the
++	 * bus. That firmware does nothing else we need, so stop the core.
++	 */
++	clkgr |= 1 << 26;
+ 	cpm_outl(clkgr, CPM_CLKGR);
+ 
+ 	clkgr1 &= ~(1 << 3);
